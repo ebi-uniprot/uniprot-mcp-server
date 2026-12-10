@@ -23,7 +23,8 @@ uniprot_search_url = 'https://rest.uniprot.org/uniprotkb/search'
 
 @mcp.tool(
     name="search_uniprot",
-    description="Search the UniProt database using the REST API with optional filtering criteria. Can search by function, gene, organism, or any combination."
+    description="Search the UniProt database using the REST API with optional filtering criteria. "
+                "Can search by function, gene, organism, or any combination."
 )
 def search_uniprot(function_query: Annotated[Optional[str], 
                    Field(default=None,

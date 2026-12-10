@@ -5,7 +5,10 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "fastmcp==2.14.7",
+    "fastmcp>=3.2.0",
+    "anyio>=4.14.2",
+    "authlib>=1.9.0",
+    "pyjwt>=2.14.0",
     "openapi-pydantic==0.5.1",
     "pydantic==2.11.7",
     "pydantic-core==2.33.2",

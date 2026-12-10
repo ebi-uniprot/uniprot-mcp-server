@@ -147,42 +147,41 @@ Use `localhost` if on the same machine, or the server’s network IP otherwise.
    cd uniprot-mcp-server
    ```
 
-2. Install dependencies:
+2. Create the project environment and install the locked dependencies:
    ```bash
-   uv pip install -r pyproject.toml
+   uv sync --locked
    ```
 
 3. Run tests:
    ```bash
-   pytest
+   PYTHONPATH=src uv run --locked pytest -q
    ```
+   The integration tests call the UniProt and Alliance Genome APIs, so they require network access.
    
-4. **Update your Claude configuration file** (e.g. `claude.config.json`) to include the following MCP server entry:
+4. Start the server in a terminal using the command in [Starting the Server](#starting-the-server), then configure Claude Desktop to connect to its Streamable HTTP endpoint through `mcp-remote`. Add this entry to `claude_desktop_config.json`:
 
    ```json
-    {
-      "mcpServers": {
-        "uniprot-mcp": {
-          "command": "<path-to-project>/venv/bin/python",
-          "args": [
-            "<path-to-project>/src/uniprot/tools/server.py"
-          ],
-          "env": {
-            "PYTHONPATH": "<path-to-project>/src"
-          }
-        }
-      }
-    }
-    ```
+   {
+     "mcpServers": {
+       "uniprot-mcp": {
+         "command": "npx",
+         "args": ["-y", "mcp-remote", "http://localhost:8000/mcp"]
+       }
+     }
+   }
+   ```
 
-5. Configure the enzyme data file path in `src/uniprot/tools/server.py` if needed.
+   Claude Desktop launches the bridge locally; keep the server running in the terminal. Restart Claude Desktop after updating its configuration.
+   The bridge requires Node.js and npm (`npx`).
+
+5. The enzyme data file is bundled at `src/uniprot/resources/enzyme.dat`.
 
 ### Starting the Server
 
 Run the server using:
 
 ```bash
-uv run -m src.uniprot.tools.server
+PYTHONPATH=src uv run --locked python -m uniprot.tools.server
 ```
 
 ### Starting the MCP Inspector for debugging
@@ -209,9 +208,10 @@ The project follows the Model Context Protocol (MCP) architecture.
 
 ## Authors
 
-- **Vishal Joshi**
 - **Shadab Ahmad**
 - **Supun Wijerathne**
+- **Vishal Joshi**
+
 
 ---
 ## License
