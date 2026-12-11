@@ -18,12 +18,14 @@ PORT = int(os.getenv("APP_PORT", 8000))
 
 mcp = FastMCP("UniProt MCP Server", host=HOST, port=PORT)
 
-uniprot_search_url = 'https://rest.uniprot.org/uniprotkb/search'
+UNIPROT_BASE_URL = os.getenv("UNIPROT_BASE_URL", "https://rest.uniprot.org").rstrip("/")
+uniprot_search_url = f"{UNIPROT_BASE_URL}/uniprotkb/search"
 
 
 @mcp.tool(
     name="search_uniprot",
-    description="Search the UniProt database using the REST API with optional filtering criteria. Can search by function, gene, organism, or any combination."
+    description="Search the UniProt database using the REST API with optional filtering criteria. "
+                "Can search by function, gene, organism, or any combination."
 )
 def search_uniprot(function_query: Annotated[Optional[str], 
                    Field(default=None,
@@ -107,7 +109,7 @@ def __fetch_agr_xref(entry):
 def orthology(accession: Annotated[Optional[str],
 Field(default=None, description="UniProt kb accession which uniquely identifies"
                                 " a uniprotKB record")]):
-    url = f"https://rest.uniprot.org/uniprotkb/{accession}.json"
+    url = f"{UNIPROT_BASE_URL}/uniprotkb/{accession}.json"
     response = requests.get(url)
 
     if response.status_code == 200:
@@ -173,7 +175,7 @@ Field(default=None, description="UniProt kb accession which uniquely identifies"
 def paralogy(accession: Annotated[Optional[str],
                     Field(default=None, description="UniProt kb accession which uniquely identifies"
                                 " a uniprotKB record")]):
-    url = f"https://rest.uniprot.org/uniprotkb/{accession}.json"
+    url = f"{UNIPROT_BASE_URL}/uniprotkb/{accession}.json"
     response = requests.get(url)
 
     if response.status_code == 200:
@@ -260,7 +262,7 @@ def get_uniprot_entry(accession: Annotated[Optional[str],
         return {"status": "error", "message": "No valid accessions provided"}
     
     # Use accessions endpoint which supports comma-separated accessions
-    url = "https://rest.uniprot.org/uniprotkb/accessions"
+    url = f"{UNIPROT_BASE_URL}/uniprotkb/accessions"
     params = {
         "accessions": ",".join(accessions)
     }
