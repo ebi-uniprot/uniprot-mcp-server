@@ -4,9 +4,11 @@ stages:
   - build
   - deploy
 
+# Set MCP_TAG when triggering a release; it selects the image tag and is forwarded to the deployment pipeline.
 variables:
   # Docker image name
   IMAGE_NAME: $CI_REGISTRY_IMAGE
+  MCP_TAG: latest
 
 # Build and push Docker image
 docker-build:
@@ -17,9 +19,8 @@ docker-build:
   before_script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
-    - docker build -t $IMAGE_NAME:latest -t $IMAGE_NAME:$CI_COMMIT_SHA .
-    - docker push $IMAGE_NAME:latest
-    - docker push $IMAGE_NAME:$CI_COMMIT_SHA
+    - docker build -t $IMAGE_NAME:$MCP_TAG .
+    - docker push $IMAGE_NAME:$MCP_TAG
   rules:
     # Run on main branch
     - if: '$CI_COMMIT_REF_NAME == "main"'
@@ -39,7 +40,7 @@ k8s-deploy:
     branch: main
   variables:
     CI_PIPELINE_TASKS: 'upgrade'
-    MCP_TAG: 'latest'
+    MCP_TAG: $MCP_TAG
     DC: 'DEV'
     K8S_ENV: 'dev'
     ARTIFACT: 'uniprot-mcp'
