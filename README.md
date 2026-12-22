@@ -12,6 +12,7 @@ A Python-based server that provides tools to interact with the UniProt database 
 - [Tools](#tools)
 - [Prompts](#prompts)
 - [Resources](#resources)
+- [Connect to the Hosted MCP Server](#connect-to-the-hosted-mcp-server)
 - [Running MCP Server Using Docker](#running-mcp-server-using-docker)
 - [Tech Stack](#tech-stack)
 - [Local Development](#local-development-and-running-without-docker)
@@ -97,6 +98,21 @@ Protein Accession: accession -----> EC: ec description
 - **MIME Type**: `application/json`
 - **Output**: A JSON object mapping EC numbers to enzyme descriptions.
 - **Usage**: This resource loads the **enzyme.dat** file, reads its content, and returns a mapping of EC numbers (as keys) to enzyme descriptions (as values).
+
+## Connect to the Hosted MCP Server
+
+The UniProt MCP server is available at [`https://rest.uniprot.org/mcp`](https://rest.uniprot.org/mcp). For Claude Desktop, add this entry to `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "uniprot-mcp": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://rest.uniprot.org/mcp"]
+    }
+  }
+}
+```
 
 ---
 
